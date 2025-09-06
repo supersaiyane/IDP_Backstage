@@ -1,0 +1,17 @@
+rules:
+  - resource: aws_db_instance
+    condition: "cost > 100"
+    approvers:
+      - sre-lead@yourcompany.com
+      - finops-lead@yourcompany.com
+    escalation: platform-architect@yourcompany.com
+
+  - resource: aws_s3_bucket
+    condition: "acl == public-read"
+    approvers:
+      - security-team@yourcompany.com
+
+  - resource: kubernetes_namespace
+    condition: "environment == prod"
+    approvers:
+      - sre-lead@yourcompany.com

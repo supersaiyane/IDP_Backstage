@@ -1,0 +1,14 @@
+projectKey: IDP
+issueType: "Approval Request"
+summary: "Approval needed for resource provisioning"
+descriptionTemplate: |
+  A request has been made to provision the following resource:
+
+  Resource: {{ resource }}
+  Owner: {{ owner }}
+  Estimated Cost: {{ cost }}
+
+  Please approve/reject this request.
+approvers:
+  - sre-lead
+  - finops-lead

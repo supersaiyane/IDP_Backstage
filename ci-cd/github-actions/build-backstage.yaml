@@ -1,0 +1,32 @@
+name: Build Backstage
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'backstage/**'
+      - 'infra/helm-charts/backstage/**'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile
+
+      - name: Build Backstage
+        run: yarn build
+
+      - name: Build Docker image
+        run: docker build -t ghcr.io/your-org/backstage:latest backstage/
+
+      - name: Push Docker image
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u $GITHUB_ACTOR --password-stdin && \
+             docker push ghcr.io/your-org/backstage:latest

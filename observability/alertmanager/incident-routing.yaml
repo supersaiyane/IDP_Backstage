@@ -1,0 +1,46 @@
+global:
+  resolve_timeout: 5m
+
+route:
+  group_by: ['alertname', 'service']
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 2h
+  receiver: 'slack-notifications'
+
+  routes:
+    - match:
+        severity: critical
+      receiver: 'pagerduty-critical'
+    - match:
+        severity: warning
+      receiver: 'slack-notifications'
+    - match:
+        severity: ticket
+      receiver: 'jira-tickets'
+
+receivers:
+  - name: 'slack-notifications'
+    slack_configs:
+      - api_url: ${SLACK_WEBHOOK_URL}
+        channel: '#idp-incidents'
+        title: "[{{ .Status | toUpper }}] {{ .Labels.alertname }}"
+        text: |
+          *Service:* {{ .Labels.service }}
+          *Severity:* {{ .Labels.severity }}
+          *Summary:* {{ .Annotations.summary }}
+          *Description:* {{ .Annotations.description }}
+
+  - name: 'pagerduty-critical'
+    pagerduty_configs:
+      - service_key: ${PAGERDUTY_SERVICE_KEY}
+        severity: critical
+        description: |
+          Critical alert from IDP Portal
+          *Service:* {{ .Labels.service }}
+          *Alert:* {{ .Annotations.summary }}
+
+  - name: 'jira-tickets'
+    webhook_configs:
+      - url: http://jira-webhook-service.default.svc.cluster.local:8080/create-issue
+        send_resolved: true

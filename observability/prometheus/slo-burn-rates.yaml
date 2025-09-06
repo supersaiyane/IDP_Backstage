@@ -1,0 +1,45 @@
+groups:
+  - name: slo-burn-rates
+    interval: 30s
+    rules:
+      # Example: 99% Availability SLO for HTTP requests
+      - record: slo:availability:ratio_rate5m
+        expr: |
+          sum(rate(http_requests_total{status!~"5.."}[5m]))
+          /
+          sum(rate(http_requests_total[5m]))
+
+      - record: slo:availability:ratio_rate1h
+        expr: |
+          sum(rate(http_requests_total{status!~"5.."}[1h]))
+          /
+          sum(rate(http_requests_total[1h]))
+
+      - record: slo:availability:ratio_rate6h
+        expr: |
+          sum(rate(http_requests_total{status!~"5.."}[6h]))
+          /
+          sum(rate(http_requests_total[6h]))
+
+      # Burn rate alerts
+      - alert: SLOFastBurn
+        expr: (1 - slo:availability:ratio_rate5m) > (1 - 0.99) * 14
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "SLO fast burn detected (5m window)"
+          description: |
+            Error budget is burning too fast for {{ $labels.service }}.
+            5m availability: {{ $value }} < 99%
+
+      - alert: SLOSlowBurn
+        expr: (1 - slo:availability:ratio_rate6h) > (1 - 0.99) * 7
+        for: 1h
+        labels:
+          severity: warning
+        annotations:
+          summary: "SLO slow burn detected (6h window)"
+          description: |
+            Error budget is slowly being consumed for {{ $labels.service }}.
+            6h availability: {{ $value }} < 99%

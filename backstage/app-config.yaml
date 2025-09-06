@@ -1,0 +1,34 @@
+# backstage/app-config.yaml
+app:
+  title: "Enterprise IDP Portal"
+  baseUrl: http://localhost:7000  # Change when deployed behind ingress
+
+organization:
+  name: "YourCompany"
+
+backend:
+  baseUrl: http://localhost:7007
+  listen:
+    port: 7007
+
+  database:
+    client: sqlite3
+    connection: ':memory:'   # For dev, we’ll switch to Postgres in prod
+
+auth:
+  environment: development
+  providers:
+    github:
+      development:
+        clientId: ${GITHUB_CLIENT_ID}
+        clientSecret: ${GITHUB_CLIENT_SECRET}
+
+catalog:
+  locations:
+    - type: file
+      target: ./catalog-info.yaml
+
+scaffolder:
+  defaultAuthor:
+    name: idp-admin
+    email: idp-admin@yourcompany.com

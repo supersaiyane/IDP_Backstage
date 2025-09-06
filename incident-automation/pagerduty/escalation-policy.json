@@ -1,0 +1,23 @@
+{
+  "escalation_policies": [
+    {
+      "id": "P12345",
+      "name": "IDP On-Call Escalation",
+      "escalation_rules": [
+        {
+          "escalation_delay_in_minutes": 10,
+          "targets": [
+            { "id": "U11111", "type": "user_reference" },
+            { "id": "U22222", "type": "user_reference" }
+          ]
+        },
+        {
+          "escalation_delay_in_minutes": 15,
+          "targets": [
+            { "id": "U33333", "type": "user_reference" }
+          ]
+        }
+      ]
+    }
+  ]
+}

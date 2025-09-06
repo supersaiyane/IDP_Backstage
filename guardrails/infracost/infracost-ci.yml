@@ -1,0 +1,31 @@
+name: Infracost CI
+
+on:
+  pull_request:
+    paths:
+      - 'infra/terraform/**'
+
+jobs:
+  infracost:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v3
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v2
+
+      - name: Setup Infracost
+        uses: infracost/actions/setup@v2
+        with:
+          api-key: ${{ secrets.INFRACOST_API_KEY }}
+
+      - name: Run Infracost Breakdown
+        run: |
+          infracost breakdown --path=guardrails/infracost/infracost.yml \
+            --format json --out-file infracost.json
+
+      - name: Post Cost Estimate as PR Comment
+        uses: infracost/actions/comment@v2
+        with:
+          path: infracost.json

@@ -1,0 +1,26 @@
+pipeline {
+  agent any
+  stages {
+    stage('Checkout') {
+      steps {
+        checkout scm
+      }
+    }
+    stage('Build') {
+      steps {
+        sh 'yarn install && yarn build'
+        sh 'docker build -t your-registry/backstage:latest backstage/'
+      }
+    }
+    stage('Push') {
+      steps {
+        sh 'docker push your-registry/backstage:latest'
+      }
+    }
+    stage('Deploy') {
+      steps {
+        sh 'kubectl apply -f infra/argocd-apps/backstage-app.yaml'
+      }
+    }
+  }
+}

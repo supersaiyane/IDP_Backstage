@@ -1,0 +1,66 @@
+{
+  "id": null,
+  "title": "Golden Signals - {{service_name}}",
+  "tags": ["golden-signals", "sre", "idp"],
+  "timezone": "browser",
+  "schemaVersion": 30,
+  "version": 1,
+  "panels": [
+    {
+      "title": "Latency (p95)",
+      "type": "graph",
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket{service=\"{{service_name}}\"}[5m])) by (le))",
+          "legendFormat": "p95 latency"
+        }
+      ],
+      "yaxes": [
+        { "format": "s", "label": "seconds" },
+        { "format": "short" }
+      ]
+    },
+    {
+      "title": "Traffic (RPS)",
+      "type": "graph",
+      "targets": [
+        {
+          "expr": "sum(rate(http_requests_total{service=\"{{service_name}}\"}[1m]))",
+          "legendFormat": "req/s"
+        }
+      ],
+      "yaxes": [
+        { "format": "reqps", "label": "requests/sec" },
+        { "format": "short" }
+      ]
+    },
+    {
+      "title": "Errors (5xx %)",
+      "type": "graph",
+      "targets": [
+        {
+          "expr": "sum(rate(http_requests_total{service=\"{{service_name}}\",status=~\"5..\"}[5m])) / sum(rate(http_requests_total{service=\"{{service_name}}\"}[5m]))",
+          "legendFormat": "error rate"
+        }
+      ],
+      "yaxes": [
+        { "format": "percent", "label": "errors" },
+        { "format": "short" }
+      ]
+    },
+    {
+      "title": "Saturation (CPU Utilization)",
+      "type": "graph",
+      "targets": [
+        {
+          "expr": "avg(rate(container_cpu_usage_seconds_total{pod=~\"{{service_name}}.*\"}[5m])) / avg(kube_pod_container_resource_limits_cpu_cores{pod=~\"{{service_name}}.*\"})",
+          "legendFormat": "cpu utilization"
+        }
+      ],
+      "yaxes": [
+        { "format": "percent", "label": "CPU" },
+        { "format": "short" }
+      ]
+    }
+  ]
+}

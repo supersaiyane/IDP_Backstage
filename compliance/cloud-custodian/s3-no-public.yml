@@ -1,0 +1,16 @@
+policies:
+  - name: s3-no-public
+    resource: aws.s3
+    description: |
+      Ensure no S3 buckets are public. If found, notify and auto-remediate.
+    filters:
+      - type: global-grants
+        permissions: [READ, WRITE, READ_ACP, WRITE_ACP, FULL_CONTROL]
+    actions:
+      - type: notify
+        template: default.html
+        subject: "❌ Compliance Violation: Public S3 Bucket"
+        to:
+          - security-team@yourcompany.com
+      - type: set-bucket-policy
+        policy: private

@@ -1,0 +1,36 @@
+replicaCount: 2
+
+image:
+  repository: backstage/backstage
+  tag: latest
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 7007
+
+ingress:
+  enabled: true
+  className: nginx
+  hosts:
+    - host: idp.yourcompany.com
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []  # Add cert-manager / TLS later
+
+resources:
+  requests:
+    cpu: 500m
+    memory: 512Mi
+  limits:
+    cpu: 1
+    memory: 1Gi
+
+env:
+  - name: NODE_ENV
+    value: production
+  - name: APP_CONFIG_app_baseUrl
+    value: "https://idp.yourcompany.com"
+  - name: APP_CONFIG_backend_baseUrl
+    value: "https://idp.yourcompany.com"

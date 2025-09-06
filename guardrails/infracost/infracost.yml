@@ -1,0 +1,10 @@
+version: 0.1
+projects:
+  - path: ../../infra/terraform/vpc
+    name: vpc
+  - path: ../../infra/terraform/rds
+    name: rds
+  - path: ../../infra/terraform/s3
+    name: s3
+  - path: ../../infra/terraform/monitoring
+    name: monitoring

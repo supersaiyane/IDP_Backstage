@@ -1,0 +1,13 @@
+policies:
+  - name: ec2-stop-idle
+    resource: aws.ec2
+    description: |
+      Stop EC2 instances idle for 7 days to save costs.
+    filters:
+      - type: metrics
+        name: CPUUtilization
+        days: 7
+        value: 1
+        op: less-than
+    actions:
+      - type: stop

@@ -1,0 +1,17 @@
+policies:
+  - name: enforce-cost-tags
+    resource: aws.ec2
+    description: |
+      Ensure all EC2s have cost-center, owner, and environment tags.
+    filters:
+      - "tag:cost-center": absent
+      - "tag:owner": absent
+      - "tag:environment": absent
+    actions:
+      - type: notify
+        subject: "❌ Missing required cost tags"
+        to:
+          - finops-team@yourcompany.com
+      - type: mark-for-op
+        op: stop
+        days: 3

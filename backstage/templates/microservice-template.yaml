@@ -1,0 +1,71 @@
+apiVersion: scaffolder.backstage.io/v1beta3
+kind: Template
+metadata:
+  name: microservice-template
+  title: Create a New Microservice
+  description: Scaffold a new microservice with CI/CD, Helm, and observability configs
+  tags:
+    - service
+    - microservice
+    - kubernetes
+spec:
+  owner: platform-team
+  type: service
+
+  parameters:
+    - title: Service Information
+      required:
+        - name
+        - owner
+      properties:
+        name:
+          type: string
+          description: Unique name for the microservice
+        owner:
+          type: string
+          description: Team/owner of this service
+        language:
+          type: string
+          description: Programming language
+          enum: [nodejs, golang, python]
+
+  steps:
+    - id: fetch-base
+      name: Fetch boilerplate
+      action: fetch:template
+      input:
+        url: ./templates/skeletons/${{ parameters.language }}
+        targetPath: .
+
+    - id: publish
+      name: Publish to GitHub
+      action: publish:github
+      input:
+        repoUrl: github.com/your-org/${{ parameters.name }}
+        repoVisibility: private
+        defaultBranch: main
+
+    - id: register
+      name: Register in Backstage Catalog
+      action: catalog:register
+      input:
+        repoContentsUrl: ${{ steps.publish.output.repoContentsUrl }}
+
+    - id: ci-cd
+      name: Add GitHub Actions CI/CD
+      action: github:actions:workflow
+      input:
+        repoUrl: github.com/your-org/${{ parameters.name }}
+        workflowPath: .github/workflows/deploy.yaml
+
+    - id: helm-chart
+      name: Add Helm Chart
+      action: fs:write
+      input:
+        targetPath: helm/${{ parameters.name }}
+        contents: |
+          apiVersion: v2
+          name: ${{ parameters.name }}
+          description: Helm chart for ${{ parameters.name }}
+          version: 0.1.0
+          appVersion: "1.0"
